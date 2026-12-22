@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#fff1f6" />
+    <meta name="description" content="一个用来收集灵感、设备与日常碎片的小地方 —— 液态玻璃个人主页。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="小窝 · Glass Den" />
+    <meta property="og:description" content="记录想法、设备与正在折腾的一切。" />
+    <link rel="icon" type="image/jpeg" href="https://avatars.githubusercontent.com/u/85298438?v=4" />
+    <title>小窝 · Glass Den</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- 玻璃折射滤镜（用于装饰性液面，避免整站性能开销） -->
+    <svg class="svg-defs" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="liquid-refract" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="soft-blur" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur stdDeviation="24" />
+        </filter>
+      </defs>
+    </svg>
+
+    <!-- WebGL 流体背景，失败时自动降级为 CSS 渐变 -->
+    <canvas id="fluid" class="fluid-canvas" aria-hidden="true"></canvas>
+    <div class="fluid-fallback" aria-hidden="true"></div>
+    <div class="ambient-orb ambient-orb--a" aria-hidden="true"></div>
+    <div class="ambient-orb ambient-orb--b" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="site-header">
+      <a class="brand" href="#/home" aria-label="返回首页">
+        <span class="brand__mark" aria-hidden="true">◍</span>
+        <span class="brand__text" id="brand-name">小窝 · Glass Den</span>
+      </a>
+
+      <nav class="desktop-nav glass" aria-label="主导航">
+        <span class="desktop-nav__pill" id="nav-pill" aria-hidden="true"></span>
+        <a href="#/home" data-nav="home">首页</a>
+        <a href="#/about" data-nav="about">关于</a>
+        <a href="#/devices" data-nav="devices">设备</a>
+        <a href="#/articles" data-nav="articles">文章</a>
+        <a href="#/changelog" data-nav="changelog">更新日志</a>
+      </nav>
+
+      <button class="theme-btn glass" id="theme-btn" type="button" aria-label="切换深浅色主题" title="切换深浅色">
+        <span class="theme-btn__icon" id="theme-icon" aria-hidden="true">☾</span>
+        <span class="theme-btn__label" id="theme-label">深色</span>
+      </button>
+    </header>
+
+    <main id="main" class="main" tabindex="-1"></main>
+
+    <nav class="mobile-nav glass" aria-label="移动端导航">
+      <a href="#/home" data-nav="home"><span aria-hidden="true">⌂</span><i>首页</i></a>
+      <a href="#/about" data-nav="about"><span aria-hidden="true">◉</span><i>关于</i></a>
+      <a href="#/devices" data-nav="devices"><span aria-hidden="true">▣</span><i>设备</i></a>
+      <a href="#/articles" data-nav="articles"><span aria-hidden="true">▤</span><i>文章</i></a>
+      <a href="#/changelog" data-nav="changelog"><span aria-hidden="true">◷</span><i>日志</i></a>
+    </nav>
+
+    <footer class="site-footer">
+      <span id="footer-name">小窝 · Glass Den</span>
+      <span class="site-footer__dot" aria-hidden="true">·</span>
+      <span>用光与玻璃慢慢搭起来</span>
+    </footer>
+
+    <script src="./config.js"></script>
+    <script src="./main.js"></script>
+  </body>
+</html>
