@@ -144,6 +144,80 @@
       .replace(/'/g, '&#39;');
   }
 
+  /* ---------- 恋爱日期计算（起点 2026-03-08，相恋第 1 天） ---------- */
+  var LOVE_START = new Date(2026, 2, 8);
+
+  function parseDateStr(str) {
+    var m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(str || '').trim());
+    if (!m) return null;
+    var d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function dayNumber(value) {
+    var d = value instanceof Date ? value : parseDateStr(value) || new Date();
+    var cur = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var start = new Date(LOVE_START.getFullYear(), LOVE_START.getMonth(), LOVE_START.getDate());
+    return Math.floor(Math.round((cur - start) / 86400000)) + 1;
+  }
+
+  /* ---------- 点点滴滴数据归一化（兼容旧版 HTML 正文） ---------- */
+  function normalizeMoment(raw) {
+    var a = raw && typeof raw === 'object' ? raw : {};
+    var out = {
+      id: a.id || uid('a'),
+      title: a.title || '无题',
+      author: a.author || 'Dean',
+      category: a.category || '日常',
+      date: /^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : todayStr(),
+      text: '',
+      media: [],
+      createdAt: typeof a.createdAt === 'number' ? a.createdAt : 0,
+    };
+    if (Array.isArray(a.media)) {
+      a.media.forEach(function (m) {
+        if (!m || !m.mediaId) return;
+        out.media.push({ mediaId: String(m.mediaId), kind: m.kind === 'video' ? 'video' : 'image' });
+      });
+    }
+    if (typeof a.text === 'string') out.text = a.text;
+    if (!out.text && !out.media.length && typeof a.content === 'string' && a.content) {
+      var html = a.content;
+      var re = /<(img|video)\b[^>]*\bsrc=["']media:\/\/([A-Za-z0-9_-]+)["'][^>]*>/gi;
+      var m;
+      while ((m = re.exec(html))) {
+        var mid = m[2];
+        var kind = m[1].toLowerCase() === 'video' ? 'video' : 'image';
+        var exists = out.media.some(function (x) {
+          return x.mediaId === mid;
+        });
+        if (!exists) out.media.push({ mediaId: mid, kind: kind });
+      }
+      var plain = html
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(p|div|h[1-6]|li|quote|center)>/gi, '\n')
+        .replace(/<hr\s*\/?>/gi, '\n')
+        .replace(/<(img|video)\b[^>]*>/gi, '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/g, ' ')
+        .replace(/&lt;/g, '<')
+        .replace(/&gt;/g, '>')
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/&amp;/g, '&');
+      out.text = plain
+        .split('\n')
+        .map(function (line) {
+          return line.replace(/[ \t]+/g, ' ').trim();
+        })
+        .filter(function (line) {
+          return line;
+        })
+        .join('\n');
+    }
+    return out;
+  }
+
   /* ---------- IndexedDB 媒体库 ---------- */
   var dbPromise = null;
 
@@ -291,7 +365,11 @@
   var articles = {
     list: function () {
       var v = readJSON(KEYS.articles, []);
-      return Array.isArray(v) ? v : [];
+      return Array.isArray(v)
+        ? v.map(function (item) {
+            return normalizeMoment(item);
+          })
+        : [];
     },
     save: function (list) {
       writeJSON(KEYS.articles, list);
@@ -379,6 +457,10 @@
     uid: uid,
     todayStr: todayStr,
     escapeHtml: escapeHtml,
+    LOVE_START: LOVE_START,
+    parseDateStr: parseDateStr,
+    dayNumber: dayNumber,
+    normalizeMoment: normalizeMoment,
     articles: articles,
     photos: photos,
     loveList: loveList,
