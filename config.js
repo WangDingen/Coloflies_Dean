@@ -7,9 +7,9 @@ window.SITE_CONFIG = {
   name: "小窝 · Glass Den",
   shortName: "Glass Den",
   tagline: "GLASS DEN",
-  description: "一个用来收集灵感、设备与日常碎片的小地方。",
+  description: "一个用来收集灵感、双方日常碎片的小地方。",
   heroTitle: "欢迎来到小窝",
-  heroSubtitle: "记录想法、设备与正在折腾的一切，慢慢把这个角落长成自己的样子。",
+  heroSubtitle: "记录想法，慢慢把这个角落长成自己的样子。",
   avatar: "https://avatars.githubusercontent.com/u/85298438?v=4",
 
   // 关于页
@@ -18,8 +18,8 @@ window.SITE_CONFIG = {
     role: "示例身份 · 热爱折腾的开发者",
     bio: "这里是我的个人主页示例版。页面采用液态玻璃质感与动态流体背景，所有内容都集中在 config.js 中，之后把示例文案换成自己的真实信息就好。",
     location: "示例地点 · 地球",
-    tags: ["抽象", "折腾", "代码", "咖啡", "夜猫子"],
-    email: "hello@example.com", // 示例邮箱，替换为你的真实邮箱
+    tags: ["抽象", "折腾", "夜猫子"],
+    email: "wangdingen1998@gmail.com", // 示例邮箱，替换为你的真实邮箱
     github: "WangDingen",      // 关于页 GitHub 实时数据绑定此账号
   },
 
