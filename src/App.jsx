@@ -33,6 +33,7 @@ import DockLens from './components/DockLens.jsx';
 import UpdateBook from './components/UpdateBook.jsx';
 import ScrollHint from './components/ScrollHint.jsx';
 import FoliaPlayer from './components/FoliaPlayer.jsx';
+import LoveLogin from './components/LoveLogin.jsx';
 import {
   favorites,
   site,
@@ -1784,7 +1785,7 @@ function ArticlesPage({ articleId, onNavigateArticle }) {
 }
 
 function DevicesPage() {
-  return <section className="page page-us" aria-label="我们" />;
+  return <LoveLogin />;
 }
 
 function NotFoundPage() {
