@@ -1,1 +1,0 @@
-import{c as e}from"./index-xbr7kbni.js";const i=e.map(t=>({id:`changelog-${t.version.replace(/\./g,"-")}`,tag:"更新日志",date:t.date,title:`v${t.version} · ${t.title}`,summary:t.items.slice(0,2).join("；"),body:[{type:"p",text:`${t.title}，共 ${t.items.length} 项更新，记录如下。`},{type:"list",items:t.items}]})),s=[...i];export{s as allArticles,i as changelogArticles};
