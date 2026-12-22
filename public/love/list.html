@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Love List · Coloflies &amp; Dean</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/love.css">
+  <script src="js/store.js"></script>
+</head>
+<body>
+  <header class="header-wrap">
+    <div class="header">
+      <div class="logo">
+        <h1><a class="alogo" href="index.html">Coloflies <b>♥</b> Dean</a></h1>
+      </div>
+      <div class="word">
+        <span class="wenan">爱晨雾漫过青瓦，爱暮色染透篱笆，更爱与君并肩立，看遍这人间烟火里的朝暮与年华。</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="bg-wrap">
+    <div class="bg-img">
+      <div class="central central-800">
+        <div class="middle">
+          <div class="img-male">
+            <img src="assets/avatar_dean.jpg" draggable="false" alt="Dean">
+            <span>Dean</span>
+          </div>
+          <div class="love-icon">
+            <img src="assets/like.svg" draggable="false" alt="love">
+          </div>
+          <div class="img-female">
+            <img src="assets/avatar_coloflies.jpg" draggable="false" alt="Coloflies">
+            <span>Coloflies</span>
+          </div>
+        </div>
+      </div>
+      <svg class="waves" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 24 150 28" preserveAspectRatio="none" shape-rendering="auto">
+        <defs>
+          <path id="gentle-wave" d="M-160 44c30 0 58-18 88-18s 58 18 88 18 58-18 88-18 58 18 88 18 v44h-352z" />
+        </defs>
+        <g class="parallax">
+          <use xlink:href="#gentle-wave" x="48" y="0" fill="rgba(255,255,255,0.7)" />
+          <use xlink:href="#gentle-wave" x="48" y="3" fill="rgba(255,255,255,0.5)" />
+          <use xlink:href="#gentle-wave" x="48" y="5" fill="rgba(255,255,255,0.3)" />
+          <use xlink:href="#gentle-wave" x="48" y="7" fill="#fff" />
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <main id="pjax-container">
+    <div class="central">
+      <div class="title">
+        <h1>总有些惊奇的际遇 比方说当我遇见你</h1>
+      </div>
+      <div class="row central central-800">
+        <div class="col-lg-12">
+          <div class="list_texts" id="listCard">
+            <div class="lovelist" id="loveList"></div>
+            <div class="list-actions">
+              <button class="lg-btn-alt" type="button" id="editListBtn">编辑</button>
+              <button class="lg-btn-alt" type="button" id="addListItemBtn" hidden>＋ 添加一条</button>
+            </div>
+            <div class="list-add-form" id="listAddForm" hidden>
+              <input type="text" id="listAddText" maxlength="80" placeholder="写下想一起完成的事…">
+              <label class="list-add-media-label" for="listAddMedia">
+                图片/视频（可选）
+                <input type="file" id="listAddMedia" accept="image/*,video/*" hidden>
+                <span class="list-add-media-name" id="listAddMediaName">未选择</span>
+              </label>
+              <button class="lg-btn-alt" type="button" id="listAddConfirm">保存</button>
+              <button class="lg-btn-alt" type="button" id="listAddCancel">取消</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer-warp">
+    <div class="footer">
+      <p>Copyright © 2022 - 2026 Coloflies &amp; Dean All Rights Reserved.</p>
+      <p><a class="footer-logout" href="../index.html#/devices" onclick="LoveStore.logout(); return false;">退出登录</a></p>
+    </div>
+  </footer>
+
+  <div class="lg-sidebar">
+    <ul>
+      <li>
+        <button class="lg-sidebar-item" type="button" title="返回顶部" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+          <svg class="lg-sidebar-icon" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M898.346667 932.693333c-9.088 9.088-18.176 9.088-31.744 4.565334L512.853333 738.133333l-354.346666 200.234667c-13.653333 4.522667-22.741333 4.522667-31.786667-4.522667-9.045333-9.045333-9.045333-18.133333-9.045333-27.221333l373.418666-835.626667c0.042667-9.045333 13.653333-13.653333 22.741334-13.653333 9.088 0 18.133333 9.045333 22.656 13.568l366.421333 839.125333c4.48 4.522667-0.042667 18.133333-4.608 22.698667z" fill="#ffffff"></path></svg>
+        </button>
+      </li>
+      <li>
+        <a class="lg-sidebar-item" href="index.html" title="小站首页">
+          <svg class="lg-sidebar-icon" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M920.38 408.41L584.24 65.21c-0.3-0.3-0.6-0.59-0.92-0.88-19.1-17.18-44.43-26.65-71.33-26.65-26.89 0-52.23 9.46-71.33 26.65-0.32 0.28-0.62 0.58-0.92 0.88l-336.12 343.2c-3.52 3.6-5.48 8.31-5.48 13.19v474.47c0.01 50.74 45.48 92.02 101.35 92.02H347.6c11.43 0 20.69-8.72 20.69-19.47V699.74c0-29.27 26.9-53.09 59.95-53.09h167.5c33.06 0 59.95 23.81 59.95 53.09v268.89c0 10.75 9.26 19.47 20.69 19.47h148.11c55.88 0 101.34-41.28 101.34-92.03V421.61c0.02-4.89-1.93-9.6-5.45-13.2z" fill="#ffffff"></path></svg>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <script src="js/list.js"></script>
+</body>
+</html>
