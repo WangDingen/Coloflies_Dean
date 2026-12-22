@@ -1,0 +1,394 @@
+/* 情侣空间 · 公共存储 / 媒体 / 登录守卫 */
+(function () {
+  'use strict';
+
+  var AUTH_KEY = 'love_space_auth_v1';
+  var DB_NAME = 'love_space_media_v1';
+  var STORE_NAME = 'media';
+  var KEYS = {
+    articles: 'love_space_articles_v1',
+    photos: 'love_space_photos_v1',
+    list: 'love_space_list_v1',
+  };
+
+  /* ---------- 登录守卫：未从「我们」页面登录时回到登录页 ---------- */
+  var auth = null;
+  try {
+    auth = JSON.parse(localStorage.getItem(AUTH_KEY) || 'null');
+  } catch (e) {
+    auth = null;
+  }
+  if (!auth) {
+    window.location.replace('../index.html#/devices');
+    return;
+  }
+
+  /* ---------- 默认恋爱清单（保留模板默认条目，去掉模板原图） ---------- */
+  var SEED_LIST = [
+    '一起期待未来甜蜜小生活💑',
+    '一起为我们的小家添置东西🏠',
+    '一起挑选婚纱👗',
+    '一起挑选戒指💍',
+    '一起去见父母👨‍👩‍👧‍👦',
+    '一起入住一次五星级酒店，看夜景🏨',
+    '一起去许愿池许个愿🙏',
+    '一起玩一次真心话大冒险🎭',
+    '一起去听一次相声😂',
+    '一起去一次酒吧🍹',
+    '一起听一次演唱会🎤',
+    '一起拍照洗照片贴房间🖼',
+    '一起骑行车🚴',
+    '一起去一次动物园🐼',
+    '一起敷面膜🧖',
+    '一起去看樱花🌸',
+    '一起存钱💰',
+    '为对方做便当🍱',
+    '当陌生人一天，不许交流🤫',
+    '接对方下班一次🚗',
+    '一起吐槽一次对方的缺点😆',
+    '一起放一次风筝🪁',
+    '一起为对方按摩一次💆',
+    '一起去跳一次广场舞🕺',
+    '一起去挑选一束花💐',
+    '一起在午夜看一次恐怖片🎃',
+    '一起为布置小家出主意🏠',
+    '一起坐一次巴士，在没去过的地方下车🚌',
+    '偷偷为对方买喜欢又舍不得的东西🎁',
+    '一起睡个懒觉，赖个床🛏',
+    '一起在沙发上躺着🛋',
+    '一起去我们上过的小学，中学，大学🏫',
+    '给对方准备礼物🎁',
+    '一起DIY手工🎨',
+    '一起露营，住一次帐篷🏕',
+    '一起坐一次船⛵',
+    '一起听音乐，听同一首歌🎵',
+    '一起跳舞💃',
+    '一起和朋友们去吃饭🍽',
+    '一起看雪，堆雪人⛄',
+    '一起庆祝恋爱纪念日💖',
+    '一起吃火锅🍲',
+    '一起看烟花🎆',
+    '一起修理电器🔧',
+    '一起打扑克牌🃏',
+    '一起喝醉一次🍻',
+    '一起去一次海底世界🐠',
+    '一起用情侣手机壳📱',
+    '一起种花草🌱',
+    '一起坐一次飞机✈️',
+    '一起上下班，坐地铁🚇',
+    '一起看日出看日落🌅',
+    '一起做一次蛋糕甜点🍰',
+    '一起在下雨天追剧📺',
+    '一起看书，分享自己喜欢的书籍📖',
+    '一起坐一次热气球🎈',
+    '一起逛超市买好吃的🛒',
+    '互穿对方的衣服，拍照留念📸',
+    '一起去看一次海，去沙滩🏖',
+    '一起为对方刷牙，然后亲亲😘',
+    '一起拍视频记录生活📹',
+    '一起坐一次摩天轮🎡',
+    '一起去爬山⛰',
+    '一起去旅游✈️',
+    '一起熬夜通宵跨年🎇',
+    '一起去吃一次全家桶🍗',
+    '一起去做次陶艺🏺',
+    '一起为对方抹指甲油💅',
+    '一起给对方化妆💅',
+    '一起研究口红色号💄',
+    '一起养一只宠物🐶',
+    '一起去蹦极🪂',
+    '一起去一次鬼屋👻',
+    '一起给对方写信，然后读给对方听💌',
+    '一起打扫卫生🧹',
+    '一起过生日🎂',
+    '一起过次烛光晚餐🍷',
+    '一起在厨房做次饭🍳',
+    '一起唱次歌并且录下来🎤',
+    '一起去游泳🏊',
+    '一起去一趟迪士尼游乐园🎡',
+    '一起穿情侣装逛街🧡',
+    '一起去电影院看一场电影🎬',
+  ];
+
+  /* ---------- 基础工具 ---------- */
+  function readJSON(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      return raw === null ? fallback : JSON.parse(raw);
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeJSON(key, value) {
+    localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  function uid(prefix) {
+    return prefix + '_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function todayStr() {
+    var d = new Date();
+    var m = String(d.getMonth() + 1).padStart(2, '0');
+    var day = String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + m + '-' + day;
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /* ---------- IndexedDB 媒体库 ---------- */
+  var dbPromise = null;
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = new Promise(function (resolve, reject) {
+      var req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = function () {
+        var db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = function () {
+        resolve(req.result);
+      };
+      req.onerror = function () {
+        reject(req.error);
+      };
+    });
+    return dbPromise;
+  }
+
+  async function saveMedia(blob) {
+    var id = uid('m');
+    var db = await openDB();
+    await new Promise(function (resolve, reject) {
+      var tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(blob, id);
+      tx.oncomplete = function () {
+        resolve();
+      };
+      tx.onerror = function () {
+        reject(tx.error);
+      };
+    });
+    return id;
+  }
+
+  async function getMediaBlob(id) {
+    if (!id) return null;
+    var db = await openDB();
+    return await new Promise(function (resolve, reject) {
+      var tx = db.transaction(STORE_NAME, 'readonly');
+      var req = tx.objectStore(STORE_NAME).get(id);
+      req.onsuccess = function () {
+        resolve(req.result || null);
+      };
+      req.onerror = function () {
+        reject(req.error);
+      };
+    });
+  }
+
+  async function deleteMedia(id) {
+    if (!id) return;
+    if (urlCache.has(id)) {
+      URL.revokeObjectURL(urlCache.get(id));
+      urlCache.delete(id);
+    }
+    try {
+      var db = await openDB();
+      await new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = function () {
+          resolve();
+        };
+        tx.onerror = function () {
+          reject(tx.error);
+        };
+      });
+    } catch (e) {
+      /* 媒体清理失败不阻塞数据删除 */
+    }
+  }
+
+  var urlCache = new Map();
+  var urlPending = new Map();
+
+  async function getMediaUrl(id) {
+    if (!id) return '';
+    if (urlCache.has(id)) return urlCache.get(id);
+    if (urlPending.has(id)) return urlPending.get(id);
+    var pending = (async function () {
+      try {
+        var blob = await getMediaBlob(id);
+        if (!blob) return '';
+        var url = URL.createObjectURL(blob);
+        urlCache.set(id, url);
+        return url;
+      } catch (e) {
+        return '';
+      }
+    })();
+    urlPending.set(id, pending);
+    var result = await pending;
+    urlPending.delete(id);
+    return result;
+  }
+
+  function kindFromType(type) {
+    if (!type) return '';
+    if (type.indexOf('video/') === 0) return 'video';
+    if (type.indexOf('image/') === 0) return 'image';
+    return '';
+  }
+
+  async function hydrateMedia(root) {
+    var scope = root || document;
+    var nodes = Array.prototype.slice.call(scope.querySelectorAll('[data-media]'));
+    await Promise.all(
+      nodes.map(async function (node) {
+        var id = node.getAttribute('data-media');
+        if (!id || node.getAttribute('data-hydrated') === '1') return;
+        var url = await getMediaUrl(id);
+        if (url) {
+          node.src = url;
+          node.setAttribute('data-hydrated', '1');
+        }
+      }),
+    );
+  }
+
+  async function resolveContent(html) {
+    var source = String(html || '');
+    var ids = [];
+    var re = /media:\/\/([A-Za-z0-9_-]+)/g;
+    var m;
+    while ((m = re.exec(source))) {
+      if (ids.indexOf(m[1]) === -1) ids.push(m[1]);
+    }
+    var map = {};
+    await Promise.all(
+      ids.map(async function (id) {
+        map[id] = await getMediaUrl(id);
+      }),
+    );
+    return source.replace(re, function (all, id) {
+      return map[id] || '';
+    });
+  }
+
+  /* ---------- 数据访问 ---------- */
+  var articles = {
+    list: function () {
+      var v = readJSON(KEYS.articles, []);
+      return Array.isArray(v) ? v : [];
+    },
+    save: function (list) {
+      writeJSON(KEYS.articles, list);
+    },
+  };
+
+  var photos = {
+    list: function () {
+      var v = readJSON(KEYS.photos, []);
+      return Array.isArray(v) ? v : [];
+    },
+    save: function (list) {
+      writeJSON(KEYS.photos, list);
+    },
+  };
+
+  var loveList = {
+    list: function () {
+      var raw = localStorage.getItem(KEYS.list);
+      if (raw === null) {
+        var seeded = SEED_LIST.map(function (text, index) {
+          return {
+            id: 'seed_' + index,
+            text: text,
+            done: false,
+            mediaId: null,
+            mediaKind: null,
+            createdAt: index,
+          };
+        });
+        writeJSON(KEYS.list, seeded);
+        return seeded;
+      }
+      try {
+        var v = JSON.parse(raw);
+        return Array.isArray(v) ? v : [];
+      } catch (e) {
+        return [];
+      }
+    },
+    save: function (list) {
+      writeJSON(KEYS.list, list);
+    },
+  };
+
+  /* ---------- Toast ---------- */
+  var toastTimer = null;
+
+  function toast(message) {
+    var el = document.querySelector('.love-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'love-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = message;
+    el.style.display = 'block';
+    el.style.animation = 'none';
+    void el.offsetWidth;
+    el.style.animation = 'toast-in .25s ease';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.style.display = 'none';
+    }, 2600);
+  }
+
+  function logout() {
+    localStorage.removeItem(AUTH_KEY);
+    window.location.href = '../index.html#/devices';
+  }
+
+  /* ---------- 滚动时加深顶部文字颜色 ---------- */
+  function syncHeader() {
+    if (!document.body) return;
+    document.body.classList.toggle('is-scrolled', window.scrollY > 500);
+  }
+  window.addEventListener('scroll', syncHeader, { passive: true });
+  document.addEventListener('DOMContentLoaded', syncHeader);
+
+  window.LoveStore = {
+    auth: auth,
+    KEYS: KEYS,
+    readJSON: readJSON,
+    writeJSON: writeJSON,
+    uid: uid,
+    todayStr: todayStr,
+    escapeHtml: escapeHtml,
+    articles: articles,
+    photos: photos,
+    loveList: loveList,
+    saveMedia: saveMedia,
+    getMediaUrl: getMediaUrl,
+    deleteMedia: deleteMedia,
+    hydrateMedia: hydrateMedia,
+    resolveContent: resolveContent,
+    kindFromType: kindFromType,
+    toast: toast,
+    logout: logout,
+  };
+})();
