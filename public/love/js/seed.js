@@ -13,11 +13,9 @@
     return;
   }
 
-  /* GitHub Pages 上没有存放首批照片原图，直接使用云端站点已发布的静态图片 */
+  /* 首批照片统一指向云端已发布的静态图片，保证不同域名下数据完全一致 */
   var cfg = window.LOVE_CLOUD_CONFIG || {};
-  var assetBase = location.hostname === 'wangdingen.github.io' && cfg.seedAssetBase
-    ? cfg.seedAssetBase.replace(/\/$/, '') + '/'
-    : '';
+  var assetBase = cfg.seedAssetBase ? cfg.seedAssetBase.replace(/\/$/, '') + '/' : '';
   var share = cfg.relayShareCode ? '?sharecode=' + encodeURIComponent(cfg.relayShareCode) : '';
 
   function assetUrl(path) {
