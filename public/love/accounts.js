@@ -20,9 +20,9 @@
 window.LOVE_SPACE_CONFIG = {
   albumUrl: 'love/index.html',
   accounts: [
-     { username: 'coloflies', password: ['0814','1226'] },
-       { username: 'Coloflies', password: ['0814','1226'] },
- *     { username: 'dean', password: ['0814','1226'] },
-       { username: 'Dean', password: ['0814','1226'] },
+     { username: 'coloflies', password: '1226' },
+       { username: 'Coloflies', password: '1226' },
+ *     { username: 'dean', password: '0814' },
+       { username: 'Dean', password: '0814' },
   ],
 };
