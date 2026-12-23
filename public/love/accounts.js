@@ -1,28 +1,20 @@
 /*
  * 情侣空间 · 账号与入口配置文件
  * ------------------------------------------------------------
- * 想修改密码 / 新增账号，直接改下面的 accounts 数组保存即可，例如：
+ * 修改账号或密码：直接改下面 accounts 数组并保存，等 Actions 自动部署后生效。
  *
- *   accounts: [
- *    
- *     { username: 'coloflies', password: ['0814','1226'] },
-       { username: 'Coloflies', password: ['0814','1226'] },
- *     { username: 'dean', password: ['0814','1226'] },
-       { username: 'Dean', password: ['0814','1226'] },
- *   ],
+ *   - 一个账号一个密码：{ username: '名字', password: '密码' }
+ *   - 一个账号多个密码：{ username: '名字', passwords: ['密码1', '密码2'] }
  *
- * albumUrl 是登录成功后跳转的情侣空间地址：
- *   - 默认 'love/index.html' 表示打开本站的情侣空间相册；
- *   - 也可以改成其它完整网址，例如 'https://example.com/love/'。
- *
- * 注意：这是纯静态站点，账号密码只用于前端校验，请不要放重要的私人密码。
+ * albumUrl 是登录成功后打开的情侣空间地址；
+ * 默认 'love/index.html' 就是本站的情侣空间首页。
  */
 window.LOVE_SPACE_CONFIG = {
   albumUrl: 'love/index.html',
   accounts: [
-     { username: 'coloflies', password: '1226' },
-       { username: 'Coloflies', password: '1226' },
- *     { username: 'dean', password: '0814' },
-       { username: 'Dean', password: '0814' }
+    { username: 'Coloflies', passwords: ['0814', '1226'] },
+    { username: 'coloflies', passwords: ['0814', '1226'] },
+    { username: 'Dean', passwords: ['0814', '1226'] },
+    { username: 'dean', passwords: ['0814', '1226'] },
   ],
 };
