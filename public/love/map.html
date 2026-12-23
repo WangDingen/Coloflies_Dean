@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>地图相册 · Coloflies &amp; Dean</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/moments.css">
+  <link rel="stylesheet" href="css/map.css">
+  <script src="js/store.js"></script>
+  <script src="map-config.js"></script>
+  <script src="js/vendor/exifr.umd.js"></script>
+</head>
+<body class="moment-page map-page">
+
+<svg class="m-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></symbol>
+  <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+  <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="M13 21h8"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+</svg>
+
+<header class="m-nav" id="mNav">
+  <div class="m-nav__inner">
+    <a class="m-logo" href="index.html" aria-label="回到首页"><span>CD</span>Coloflies &amp; Dean</a>
+    <nav class="m-nav__links" aria-label="站内导航">
+      <a href="index.html"><svg class="m-icon" aria-hidden="true"><use href="#i-house"></use></svg><span>首页</span></a>
+      <a href="little.html"><svg class="m-icon" aria-hidden="true"><use href="#i-camera"></use></svg><span>点点滴滴</span></a>
+      <a href="loveImg.html"><svg class="m-icon" aria-hidden="true"><use href="#i-image"></use></svg><span>Love Photo</span></a>
+      <a href="list.html"><svg class="m-icon" aria-hidden="true"><use href="#i-list-checks"></use></svg><span>Love List</span></a>
+      <a href="map.html" class="is-active" aria-current="page"><svg class="m-icon" aria-hidden="true"><use href="#i-map-pin"></use></svg><span>地图相册</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="map-main" id="main">
+  <header class="m-hero map-hero">
+    <p class="m-hero__eyebrow">OUR MAP</p>
+    <h1>地图相册</h1>
+    <span class="m-hero__lead">把一起去过的地方，一个一个点亮。</span>
+    <div class="m-stats">
+      <span><svg class="m-icon" aria-hidden="true"><use href="#i-map-pin"></use></svg><b id="mapStatCities">0</b> 个城市</span>
+      <span><svg class="m-icon" aria-hidden="true"><use href="#i-camera"></use></svg><b id="mapStatPhotos">0</b> 张照片</span>
+      <span><svg class="m-icon" aria-hidden="true"><use href="#i-heart"></use></svg>相恋第 <b id="mapStatDays">1</b> 天</span>
+    </div>
+  </header>
+
+  <div class="map-toolbar">
+    <div class="map-filters" id="mapFilters" role="group" aria-label="人物筛选">
+      <button class="map-chip is-active" type="button" data-owner="all">全部</button>
+      <button class="map-chip" type="button" data-owner="coloflies"><i class="map-dot map-dot--coloflies"></i>Coloflies</button>
+      <button class="map-chip" type="button" data-owner="dean"><i class="map-dot map-dot--dean"></i>Dean</button>
+      <button class="map-chip" type="button" data-owner="both"><i class="map-dot map-dot--both"></i>共同</button>
+    </div>
+    <div class="map-search">
+      <input type="text" id="mapSearchInput" placeholder="搜索城市 / 景点" autocomplete="off">
+      <button class="m-btn m-btn--primary m-btn--sm" type="button" id="mapSearchBtn">
+        <svg class="m-icon" aria-hidden="true"><use href="#i-search"></use></svg>搜索
+      </button>
+    </div>
+  </div>
+
+  <div class="map-stage" id="mapStage">
+    <div class="map-canvas" id="mapCanvas"></div>
+
+    <div class="map-key-notice" id="mapKeyNotice" hidden>
+      <span class="map-key-notice__icon"><svg class="m-icon" aria-hidden="true"><use href="#i-map-pin"></use></svg></span>
+      <h2>还差一步：配置高德地图 Key</h2>
+      <p>编辑 <code>love/map-config.js</code>，把 <code>amapKey</code> 的占位文字换成你在高德开放平台申请的 <b>Web端(JS API)</b> Key，保存并提交后即可显示地图。</p>
+      <ol>
+        <li>打开 <a href="https://console.amap.com/" target="_blank" rel="noopener">高德开放平台控制台</a> → 应用管理 → 我的应用 → 创建应用。</li>
+        <li>添加 Key，服务平台选「Web端(JS API)」，需要自动识别城市时同时勾选「Web服务」。</li>
+        <li>配置 Referer 白名单 <code>wangdingen.github.io</code>，把 Key 填回 <code>map-config.js</code>。</li>
+      </ol>
+      <div class="map-key-notice__actions">
+        <button class="m-btn m-btn--primary m-btn--sm" type="button" id="mapShowFallbackBtn">先查看已上传照片</button>
+        <button class="m-btn m-btn--ghost m-btn--sm" type="button" id="mapUploadFromNoticeBtn">上传照片</button>
+      </div>
+    </div>
+
+    <div class="map-fallback" id="mapFallback" hidden></div>
+
+    <div class="map-empty" id="mapEmpty" hidden>
+      <span class="map-empty__icon"><svg class="m-icon" aria-hidden="true"><use href="#i-map-pin"></use></svg></span>
+      <h2>地图上还没有我们的足迹</h2>
+      <p>点击右下角的 <b>＋</b> 上传照片，有 GPS 会自动定位，没有 GPS 也可以手动在地图上选点。</p>
+      <button class="m-btn m-btn--primary m-btn--sm" type="button" id="mapEmptyUploadBtn">上传第一组照片</button>
+    </div>
+
+    <div class="map-pick-banner" id="mapPickBanner" hidden>
+      <span>请在地图上点击照片对应的位置</span>
+      <button class="m-btn m-btn--ghost m-btn--sm" type="button" id="mapCancelPickBtn">取消选点</button>
+    </div>
+
+    <div class="map-search-list" id="mapSearchList" hidden></div>
+
+    <div class="map-card" id="mapCard" hidden>
+      <button class="map-card__close" type="button" id="mapCardClose" aria-label="关闭">×</button>
+      <div class="map-card__media" id="mapCardMedia"></div>
+      <div class="map-card__body">
+        <div class="map-card__place" id="mapCardPlace"></div>
+        <div class="map-card__meta" id="mapCardMeta"></div>
+        <p class="map-card__note" id="mapCardNote"></p>
+        <div class="map-card__strip" id="mapCardStrip"></div>
+        <div class="map-card__actions">
+          <button class="m-btn m-btn--ghost m-btn--sm" type="button" id="mapCardEditBtn"><svg class="m-icon" aria-hidden="true"><use href="#i-pen"></use></svg>编辑</button>
+          <button class="m-btn m-btn--ghost m-btn--sm m-btn--danger" type="button" id="mapCardDeleteBtn"><svg class="m-icon" aria-hidden="true"><use href="#i-trash"></use></svg>删除</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="m-footer">
+  <a class="m-logo m-logo--footer" href="index.html"><span>CD</span>Coloflies &amp; Dean</a>
+  <p>Made with <svg class="m-icon m-heart" aria-hidden="true"><use href="#i-heart"></use></svg> for the two of us.</p>
+  <span>© 2026 OUR LITTLE WORLD · <a class="m-footer__logout" href="../index.html#/devices" onclick="LoveStore.logout(); return false;">退出登录</a></span>
+</footer>
+
+<div class="lg-sidebar">
+  <ul>
+    <li>
+      <button class="lg-sidebar-item" type="button" title="返回顶部" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+        <svg class="lg-sidebar-icon" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M898.346667 932.693333c-9.088 9.088-18.176 9.088-31.744 4.565334L512.853333 738.133333l-354.346666 200.234667c-13.653333 4.522667-22.741333 4.522667-31.786667-4.522667-9.045333-9.045333-9.045333-18.133333-9.045333-27.221333l373.418666-835.626667c0.042667-9.045333 13.653333-13.653333 22.741334-13.653333 9.088 0 18.133333 9.045333 22.656 13.568l366.421333 839.125333c4.48 4.522667-0.042667 18.133333-4.608 22.698667z" fill="#ffffff"></path></svg>
+      </button>
+    </li>
+    <li>
+      <a class="lg-sidebar-item" href="index.html" title="小站首页">
+        <svg class="lg-sidebar-icon" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg"><path d="M920.38 408.41L584.24 65.21c-0.3-0.3-0.6-0.59-0.92-0.88-19.1-17.18-44.43-26.65-71.33-26.65-26.89 0-52.23 9.46-71.33 26.65-0.32 0.28-0.62 0.58-0.92 0.88l-336.12 343.2c-3.52 3.6-5.48 8.31-5.48 13.19v474.47c0.01 50.74 45.48 92.02 101.35 92.02H347.6c11.43 0 20.69-8.72 20.69-19.47V699.74c0-29.27 26.9-53.09 59.95-53.09h167.5c33.06 0 59.95 23.81 59.95 53.09v268.89c0 10.75 9.26 19.47 20.69 19.47h148.11c55.88 0 101.34-41.28 101.34-92.03V421.61c0.02-4.89-1.93-9.6-5.45-13.2z" fill="#ffffff"></path></svg>
+      </a>
+    </li>
+    <li>
+      <button class="lg-sidebar-item lg-sidebar-item--add" id="mapAddBtn" type="button" title="上传照片">
+        <svg class="lg-sidebar-icon lg-sidebar-icon--stroke" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 5v14M5 12h14" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round"></path></svg>
+      </button>
+    </li>
+  </ul>
+</div>
+
+<div class="m-modal" id="mapUploadModal" hidden>
+  <div class="m-modal__mask" data-close-upload></div>
+  <div class="m-modal__panel">
+    <div class="m-modal__head">
+      <div>
+        <p class="m-modal__eyebrow">ADD OUR FOOTPRINTS</p>
+        <h3>添加旅行照片</h3>
+      </div>
+      <button class="m-modal__close" type="button" data-close-upload aria-label="关闭">×</button>
+    </div>
+    <div class="m-modal__body">
+      <label class="map-upload-drop">
+        <input type="file" id="mapFileInput" accept="image/*" multiple hidden>
+        <svg class="m-icon" aria-hidden="true"><use href="#i-camera"></use></svg>
+        <span>点击选择照片（可多选），自动读取 EXIF 定位与拍摄时间</span>
+      </label>
+      <div class="map-draft-hint" id="mapDraftHint">没有 GPS 的照片可以手动填写地点或在地图上选点；人物默认按当前登录账号标记。照片与坐标仅保存在当前浏览器，不会上传服务器。</div>
+      <div class="map-draft-list" id="mapDraftList"></div>
+    </div>
+    <div class="m-modal__foot">
+      <span class="m-modal__hint" id="mapDraftCount">尚未选择照片</span>
+      <button class="m-btn m-btn--ghost" type="button" data-close-upload>取消</button>
+      <button class="m-btn m-btn--primary" type="button" id="mapSaveBtn">保存到地图</button>
+    </div>
+  </div>
+</div>
+
+<div class="m-modal" id="mapInfoModal" hidden>
+  <div class="m-modal__mask" data-close-info></div>
+  <div class="m-modal__panel map-info-panel">
+    <div class="m-modal__head">
+      <div>
+        <p class="m-modal__eyebrow">EDIT MEMORY</p>
+        <h3>编辑照片信息</h3>
+      </div>
+      <button class="m-modal__close" type="button" data-close-info aria-label="关闭">×</button>
+    </div>
+    <div class="m-modal__body">
+      <label class="m-field"><span class="m-field__label">省份</span><input type="text" id="mapInfoProvince" placeholder="例如：浙江省"></label>
+      <label class="m-field"><span class="m-field__label">城市</span><input type="text" id="mapInfoCity" placeholder="例如：杭州市"></label>
+      <label class="m-field"><span class="m-field__label">景点 / 地点</span><input type="text" id="mapInfoSpot" placeholder="例如：西湖"></label>
+      <label class="m-field"><span class="m-field__label">拍摄时间</span><input type="text" id="mapInfoDate" placeholder="2026-04-05 15:20"></label>
+      <label class="m-field"><span class="m-field__label">人物</span>
+        <select id="mapInfoOwner">
+          <option value="coloflies">Coloflies</option>
+          <option value="dean">Dean</option>
+          <option value="both">共同</option>
+        </select>
+      </label>
+      <label class="m-field"><span class="m-field__label">备注</span><textarea id="mapInfoNote" rows="3" placeholder="写下这一天的小记…"></textarea></label>
+    </div>
+    <div class="m-modal__foot">
+      <button class="m-btn m-btn--ghost" type="button" data-close-info>取消</button>
+      <button class="m-btn m-btn--primary" type="button" id="mapInfoSaveBtn">保存修改</button>
+    </div>
+  </div>
+</div>
+
+<div class="map-lightbox" id="mapLightbox" hidden>
+  <div class="map-lightbox__mask" data-close-lightbox></div>
+  <img id="mapLightboxImg" alt="照片大图">
+  <button class="map-lightbox__close" type="button" data-close-lightbox aria-label="关闭">×</button>
+</div>
+
+<script src="js/map.js"></script>
+</body>
+</html>
