@@ -197,6 +197,7 @@
   window.addEventListener('storage', function (event) {
     if (!event.key || event.key === LoveStore.KEYS.articles) render();
   });
+  window.addEventListener('love:cloud-ready', render);
 
   render();
 })();

@@ -121,8 +121,19 @@
     }
   }
 
+  function docKeyOf(key) {
+    for (var name in KEYS) {
+      if (KEYS[name] === key) return name;
+    }
+    return null;
+  }
+
   function writeJSON(key, value) {
     localStorage.setItem(key, JSON.stringify(value));
+    var docKey = docKeyOf(key);
+    if (docKey && window.LoveCloud) {
+      window.LoveCloud.schedulePush(docKey, value);
+    }
   }
 
   function uid(prefix) {
@@ -244,6 +255,14 @@
 
   async function saveMedia(blob) {
     var id = uid('m');
+    if (window.LoveCloud && window.LoveCloud.getSession()) {
+      try {
+        var uploaded = await window.LoveCloud.uploadMedia(blob, blob.type);
+        id = uploaded.mediaId;
+      } catch (e) {
+        toast('云端上传失败，已先保存在本机');
+      }
+    }
     var db = await openDB();
     await new Promise(function (resolve, reject) {
       var tx = db.transaction(STORE_NAME, 'readwrite');
@@ -301,11 +320,29 @@
 
   async function getMediaUrl(id) {
     if (!id) return '';
-    if (urlCache.has(id)) return urlCache.get(id);
+    var str = String(id);
+    /* 静态导入的照片直接返回相对路径，无需经过 IndexedDB */
+    if (/^(assets\/|\.\/|\/|https?:\/\/|data:)/.test(str)) return str;
+    if (urlCache.has(str)) return urlCache.get(str);
     if (urlPending.has(id)) return urlPending.get(id);
     var pending = (async function () {
       try {
         var blob = await getMediaBlob(id);
+        if (!blob && window.LoveCloud && window.LoveCloud.getSession()) {
+          var cloudPath = window.LoveCloud.getMediaPath(id);
+          if (cloudPath) {
+            blob = await window.LoveCloud.getMediaBlob(cloudPath);
+            if (blob) {
+              var db = await openDB();
+              await new Promise(function (resolve) {
+                var tx = db.transaction(STORE_NAME, 'readwrite');
+                tx.objectStore(STORE_NAME).put(blob, id);
+                tx.oncomplete = resolve;
+                tx.onerror = resolve;
+              });
+            }
+          }
+        }
         if (!blob) return '';
         var url = URL.createObjectURL(blob);
         urlCache.set(id, url);

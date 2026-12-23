@@ -1077,6 +1077,11 @@
   el.empty.hidden = state.items.length > 0 || !state.keyReady;
 
   /* 供调试与自动化测试读取，不影响业务 */
+  window.addEventListener('love:cloud-ready', function () {
+    state.items = S.mapItems.list();
+    render();
+  });
+
   window.LoveMap = {
     state: state,
     initMap: initMap,
