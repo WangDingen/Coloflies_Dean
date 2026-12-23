@@ -901,15 +901,6 @@
   /* ---------- 事件绑定 ---------- */
 
   function bind() {
-    el.nav = document.getElementById('mNav');
-    window.addEventListener(
-      'scroll',
-      function () {
-        el.nav.classList.toggle('is-scrolled', window.scrollY > 30);
-      },
-      { passive: true },
-    );
-
     el.filters.addEventListener('click', function (e) {
       var btn = e.target.closest('[data-owner]');
       if (!btn) return;
