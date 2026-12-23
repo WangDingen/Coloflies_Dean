@@ -38,34 +38,19 @@
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
 </svg>
 
-<header class="m-nav" id="mNav">
-  <div class="m-nav__inner">
-    <a class="m-logo" href="index.html" aria-label="回到首页"><span>CD</span>Coloflies &amp; Dean</a>
-    <nav class="m-nav__links" aria-label="站内导航">
-      <a href="index.html"><svg class="m-icon" aria-hidden="true"><use href="#i-house"></use></svg><span>首页</span></a>
-      <a href="little.html"><svg class="m-icon" aria-hidden="true"><use href="#i-camera"></use></svg><span>点点滴滴</span></a>
-      <a href="loveImg.html"><svg class="m-icon" aria-hidden="true"><use href="#i-image"></use></svg><span>Love Photo</span></a>
-      <a href="list.html"><svg class="m-icon" aria-hidden="true"><use href="#i-list-checks"></use></svg><span>Love List</span></a>
-      <a href="map.html" class="is-active" aria-current="page"><svg class="m-icon" aria-hidden="true"><use href="#i-map-pin"></use></svg><span>地图相册</span></a>
-    </nav>
-  </div>
-</header>
-
 <main class="map-main" id="main">
   <div class="map-stage" id="mapStage">
     <div class="map-canvas" id="mapCanvas"></div>
 
     <div class="map-overlay" id="mapOverlay">
-      <header class="m-hero map-hero">
-        <p class="m-hero__eyebrow">OUR MAP</p>
+      <div class="map-overlay__head">
         <h1>地图相册</h1>
-        <span class="m-hero__lead">把一起去过的地方，一个一个点亮。</span>
-        <div class="m-stats">
-          <span><svg class="m-icon" aria-hidden="true"><use href="#i-map-pin"></use></svg><b id="mapStatCities">0</b> 个城市</span>
-          <span><svg class="m-icon" aria-hidden="true"><use href="#i-camera"></use></svg><b id="mapStatPhotos">0</b> 张照片</span>
-          <span><svg class="m-icon" aria-hidden="true"><use href="#i-heart"></use></svg>相恋第 <b id="mapStatDays">1</b> 天</span>
+        <div class="m-stats map-stats">
+          <span><svg class="m-icon" aria-hidden="true"><use href="#i-map-pin"></use></svg><b id="mapStatCities">0</b>城市</span>
+          <span><svg class="m-icon" aria-hidden="true"><use href="#i-camera"></use></svg><b id="mapStatPhotos">0</b>照片</span>
+          <span><svg class="m-icon" aria-hidden="true"><use href="#i-heart"></use></svg>第<b id="mapStatDays">1</b>天</span>
         </div>
-      </header>
+      </div>
 
       <div class="map-toolbar">
         <div class="map-filters" id="mapFilters" role="group" aria-label="人物筛选">
@@ -76,8 +61,8 @@
         </div>
         <div class="map-search">
           <input type="text" id="mapSearchInput" placeholder="搜索城市 / 景点" autocomplete="off">
-          <button class="m-btn m-btn--primary m-btn--sm" type="button" id="mapSearchBtn">
-            <svg class="m-icon" aria-hidden="true"><use href="#i-search"></use></svg>搜索
+          <button class="map-search__btn" type="button" id="mapSearchBtn" aria-label="搜索" title="搜索">
+            <svg class="m-icon" aria-hidden="true"><use href="#i-search"></use></svg>
           </button>
         </div>
       </div>
