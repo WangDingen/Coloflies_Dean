@@ -4,9 +4,11 @@
  * 想修改密码 / 新增账号，直接改下面的 accounts 数组保存即可，例如：
  *
  *   accounts: [
- *     { username: 'admin', password: 'admin' },
- *     { username: 'coloflies', password: '123456' },
- *     { username: 'dean', password: '654321' },
+ *    
+ *     { username: 'coloflies', password: ['0814','1226'] },
+       { username: 'Coloflies', password: ['0814','1226'] },
+ *     { username: 'dean', password: ['0814','1226'] },
+       { username: 'Dean', password: ['0814','1226'] },
  *   ],
  *
  * albumUrl 是登录成功后跳转的情侣空间地址：
