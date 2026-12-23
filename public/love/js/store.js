@@ -128,12 +128,52 @@
     return null;
   }
 
-  function writeJSON(key, value) {
+  function writeJSON(key, value, opts) {
     localStorage.setItem(key, JSON.stringify(value));
     var docKey = docKeyOf(key);
-    if (docKey && window.LoveCloud) {
+    if (docKey && window.LoveCloud && !(opts && opts.fromSync)) {
       window.LoveCloud.schedulePush(docKey, value);
     }
+  }
+
+  /* 云端拉取写入本机：不触发再次推送，也不标记为本地修改 */
+  function applyRemote(docKey, value) {
+    var key = KEYS[docKey];
+    if (!key) return;
+    writeJSON(key, value, { fromSync: true });
+  }
+
+  /* 媒体是否仍被其它版块引用（保证各版块数据互不相通，删除互不影响） */
+  function isMediaReferencedByOthers(mediaId) {
+    if (!mediaId) return false;
+    var id = String(mediaId);
+    var articles = readJSON(KEYS.articles, []);
+    if (Array.isArray(articles)) {
+      for (var i = 0; i < articles.length; i++) {
+        var a = articles[i];
+        if (!a) continue;
+        if (Array.isArray(a.media)) {
+          for (var j = 0; j < a.media.length; j++) {
+            if (a.media[j] && String(a.media[j].mediaId) === id) return true;
+          }
+        }
+      }
+    }
+    var mapItems = readJSON(KEYS.mapItems, []);
+    if (Array.isArray(mapItems)) {
+      for (var k = 0; k < mapItems.length; k++) {
+        var m = mapItems[k];
+        if (!m) continue;
+        if (String(m.mediaId) === id || String(m.thumbId) === id) return true;
+      }
+    }
+    var list = readJSON(KEYS.list, []);
+    if (Array.isArray(list)) {
+      for (var n = 0; n < list.length; n++) {
+        if (list[n] && String(list[n].mediaId) === id) return true;
+      }
+    }
+    return false;
   }
 
   function uid(prefix) {
@@ -294,6 +334,8 @@
 
   async function deleteMedia(id) {
     if (!id) return;
+    /* 本版块删除时，若其它版块仍引用同一媒体，则保留媒体文件，避免互相影响 */
+    if (isMediaReferencedByOthers(id)) return;
     if (urlCache.has(id)) {
       URL.revokeObjectURL(urlCache.get(id));
       urlCache.delete(id);
@@ -502,6 +544,7 @@
     KEYS: KEYS,
     readJSON: readJSON,
     writeJSON: writeJSON,
+    applyRemote: applyRemote,
     uid: uid,
     todayStr: todayStr,
     escapeHtml: escapeHtml,
