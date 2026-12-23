@@ -36,6 +36,35 @@ function readSession() {
   }
 }
 
+function accountPasswords(account) {
+  if (!account) return [];
+  const raw = account.passwords != null ? account.passwords : account.password;
+  const list = Array.isArray(raw) ? raw : raw == null ? [] : [raw];
+  return list.map((item) => String(item));
+}
+
+function findAccount(config, name, pass) {
+  const accounts = Array.isArray(config && config.accounts) ? config.accounts : [];
+  return accounts.find(
+    (account) =>
+      account &&
+      String(account.username || '').trim() === name &&
+      accountPasswords(account).includes(pass),
+  );
+}
+
+function albumHref(config) {
+  const raw =
+    config && typeof config.albumUrl === 'string' && config.albumUrl.trim()
+      ? config.albumUrl.trim()
+      : 'love/index.html';
+  try {
+    return new URL(raw, document.baseURI).href;
+  } catch {
+    return new URL('love/index.html', document.baseURI).href;
+  }
+}
+
 export default function LoveLogin() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -55,12 +84,6 @@ export default function LoveLogin() {
     setLoading(false);
   };
 
-  const openAlbum = async () => {
-    const config = await loadLoveConfig();
-    const albumUrl = config.albumUrl || 'love/index.html';
-    window.location.assign(new URL(albumUrl, document.baseURI).href);
-  };
-
   const handleSubmit = async (event) => {
     event.preventDefault();
     if (loading) return;
@@ -72,27 +95,31 @@ export default function LoveLogin() {
     }
     setLoading(true);
     setError('');
+    let config;
     try {
-      const config = await loadLoveConfig();
-      const accounts = Array.isArray(config.accounts) ? config.accounts : [];
-      const matched = accounts.find(
-        (account) =>
-          account &&
-          String(account.username) === name &&
-          String(account.password) === pass,
-      );
-      if (!matched) {
-        fail('账号或密码不正确，请再试一次');
-        return;
-      }
+      config = await loadLoveConfig();
+    } catch {
+      fail('登录配置加载失败，请刷新页面重试');
+      return;
+    }
+    const matched = findAccount(config, name, pass);
+    if (!matched) {
+      fail('账号或密码错误');
+      return;
+    }
+    try {
       localStorage.setItem(
         AUTH_KEY,
         JSON.stringify({ username: matched.username, at: Date.now() }),
       );
-      setSession({ username: matched.username });
-      await openAlbum();
     } catch {
-      fail('账号配置文件加载失败，请稍后重试');
+      /* 本地存储不可用时仍允许进入 */
+    }
+    setSession({ username: matched.username });
+    try {
+      window.location.assign(albumHref(config));
+    } catch {
+      fail('无法打开情侣空间，请稍后重试');
     }
   };
 
@@ -101,10 +128,10 @@ export default function LoveLogin() {
     setLoading(true);
     setError('');
     try {
-      await openAlbum();
+      const config = await loadLoveConfig();
+      window.location.assign(albumHref(config));
     } catch {
-      setLoading(false);
-      fail('情侣空间地址无法打开，请检查 love/accounts.js 中的 albumUrl');
+      window.location.assign(new URL('love/index.html', document.baseURI).href);
     }
   };
 
@@ -196,10 +223,6 @@ export default function LoveLogin() {
               {loading ? null : <ArrowRight size={18} strokeWidth={2.1} aria-hidden="true" />}
             </button>
           </form>
-
-          <p className="love-login__hint">
-            账号与密码保存在 love/accounts.js，可以随时修改或添加。
-          </p>
         </LiquidSurface>
       </div>
     </section>

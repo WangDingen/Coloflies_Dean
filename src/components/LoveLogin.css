@@ -235,14 +235,6 @@
   cursor: default;
 }
 
-.love-login__hint {
-  margin: 16px 0 0;
-  color: var(--dim);
-  font-size: 12px;
-  line-height: 1.7;
-  text-align: center;
-}
-
 @media (max-width: 520px) {
   .love-login {
     min-height: auto;
