@@ -9,6 +9,7 @@
     articles: 'love_space_articles_v1',
     photos: 'love_space_photos_v1',
     list: 'love_space_list_v1',
+    mapItems: 'love_space_map_items_v1',
   };
 
   /* ---------- 登录守卫：未从「我们」页面登录时回到登录页 ---------- */
@@ -386,6 +387,16 @@
     },
   };
 
+  var mapItems = {
+    list: function () {
+      var v = readJSON(KEYS.mapItems, []);
+      return Array.isArray(v) ? v : [];
+    },
+    save: function (list) {
+      writeJSON(KEYS.mapItems, list);
+    },
+  };
+
   var loveList = {
     list: function () {
       var raw = localStorage.getItem(KEYS.list);
@@ -463,6 +474,7 @@
     normalizeMoment: normalizeMoment,
     articles: articles,
     photos: photos,
+    mapItems: mapItems,
     loveList: loveList,
     saveMedia: saveMedia,
     getMediaUrl: getMediaUrl,
