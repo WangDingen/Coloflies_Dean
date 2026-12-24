@@ -1,4 +1,4 @@
-/* 情侣空间 · 本地占位数据（不覆盖已有数据，不触发云推送） */
+/* 情侣空间 · 本地占位数据（COS 云端数据为准，本机仅作离线兜底） */
 (function () {
   'use strict';
 
@@ -13,20 +13,16 @@
     return;
   }
 
-  /* 占位照片指向云端站点已发布的静态图片，保证不同域名下显示一致 */
-  var cfg = window.LOVE_CLOUD_CONFIG || {};
-  var assetBase = cfg.seedAssetBase ? cfg.seedAssetBase.replace(/\/$/, '') + '/' : '';
-  var share = cfg.relayShareCode ? '?sharecode=' + encodeURIComponent(cfg.relayShareCode) : '';
-
-  function assetUrl(path) {
-    if (!assetBase || !path || !/^assets\//.test(String(path))) return path;
-    return assetBase + String(path) + share;
-  }
-
   function normalizeRow(row) {
     var copy = Object.assign({}, row);
-    if (copy.mediaId) copy.mediaId = assetUrl(copy.mediaId);
-    if (copy.thumbId) copy.thumbId = assetUrl(copy.thumbId);
+    if (copy.mediaId) {
+      var m = /^assets\/seed\/(?:thumbs\/)?([^/?#]+)$/.exec(String(copy.mediaId));
+      if (m) copy.mediaId = 'seed_' + m[1];
+    }
+    if (copy.thumbId) {
+      var t = /^assets\/seed\/(?:thumbs\/)?([^/?#]+)$/.exec(String(copy.thumbId));
+      if (t) copy.thumbId = 'thumb_seed_' + t[1];
+    }
     return copy;
   }
 
@@ -46,13 +42,12 @@
       })
       .map(normalizeRow);
     if (added.length) {
-      /* 静默写入：不触发云推送，也不标记本地修改；登录同步后以云端数据为准整份替换 */
+      /* 静默写入：不触发云推送，也不标记本地修改；登录后以 COS 云端数据为准 */
       S.writeJSON(storageKey, current.concat(added), { fromSync: true });
     }
   }
 
   try {
-    /* 恋爱相册（photos）不再自动导入任何照片，仅地图相册保留本地占位数据 */
     mergeSeed('mapItems', D.mapItems);
     localStorage.setItem(FLAG, '1');
   } catch (e) {

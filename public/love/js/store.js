@@ -340,6 +340,9 @@
       URL.revokeObjectURL(urlCache.get(id));
       urlCache.delete(id);
     }
+    if (window.LoveCloud && window.LoveCloud.enabled && window.LoveCloud.deleteMedia) {
+      await window.LoveCloud.deleteMedia(id);
+    }
     try {
       var db = await openDB();
       await new Promise(function (resolve, reject) {
@@ -363,28 +366,19 @@
   async function getMediaUrl(id) {
     if (!id) return '';
     var str = String(id);
-    /* 静态导入的照片直接返回相对路径，无需经过 IndexedDB */
-    if (/^(assets\/|\.\/|\/|https?:\/\/|data:)/.test(str)) return str;
+    if (/^(https?:\/\/|data:)/.test(str)) return str;
+    /* 腾讯云 COS：优先返回短时签名链接，按需从云端取文件 */
+    if (window.LoveCloud && window.LoveCloud.enabled) {
+      try {
+        var cosUrl = await window.LoveCloud.getMediaUrl(str);
+        if (cosUrl) return cosUrl;
+      } catch (e) {}
+    }
     if (urlCache.has(str)) return urlCache.get(str);
     if (urlPending.has(id)) return urlPending.get(id);
     var pending = (async function () {
       try {
         var blob = await getMediaBlob(id);
-        if (!blob && window.LoveCloud && window.LoveCloud.getSession()) {
-          var cloudPath = window.LoveCloud.getMediaPath(id);
-          if (cloudPath) {
-            blob = await window.LoveCloud.getMediaBlob(cloudPath);
-            if (blob) {
-              var db = await openDB();
-              await new Promise(function (resolve) {
-                var tx = db.transaction(STORE_NAME, 'readwrite');
-                tx.objectStore(STORE_NAME).put(blob, id);
-                tx.oncomplete = resolve;
-                tx.onerror = resolve;
-              });
-            }
-          }
-        }
         if (!blob) return '';
         var url = URL.createObjectURL(blob);
         urlCache.set(id, url);
