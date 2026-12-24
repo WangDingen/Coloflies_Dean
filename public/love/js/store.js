@@ -293,14 +293,31 @@
     return dbPromise;
   }
 
+  async function uploadToCloud(blob) {
+    var lastErr = null;
+    for (var attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        return await window.LoveCloud.uploadMedia(blob, blob.type);
+      } catch (e) {
+        lastErr = e;
+        if (attempt < 2) {
+          await new Promise(function (resolve) {
+            setTimeout(resolve, 500 * (attempt + 1));
+          });
+        }
+      }
+    }
+    throw lastErr || new Error('upload failed');
+  }
+
   async function saveMedia(blob) {
     var id = uid('m');
     if (window.LoveCloud && window.LoveCloud.getSession()) {
       try {
-        var uploaded = await window.LoveCloud.uploadMedia(blob, blob.type);
+        var uploaded = await uploadToCloud(blob);
         id = uploaded.mediaId;
       } catch (e) {
-        toast('云端上传失败，已先保存在本机');
+        toast('云端上传失败，已先保存在本机，稍后重新添加即可同步');
       }
     }
     var db = await openDB();
@@ -407,6 +424,18 @@
       nodes.map(async function (node) {
         var id = node.getAttribute('data-media');
         if (!id || node.getAttribute('data-hydrated') === '1') return;
+        /* 云端签名链接加载失败时（例如上传中断仅存本机），回退到本机 IndexedDB 里的文件 */
+        if (!node.getAttribute('data-local-fallback')) {
+          node.addEventListener('error', function () {
+            if (node.getAttribute('data-local-fallback') === '1') return;
+            node.setAttribute('data-local-fallback', '1');
+            getMediaBlob(id).then(function (blob) {
+              if (!blob) return;
+              node.src = URL.createObjectURL(blob);
+              node.setAttribute('data-hydrated', '1');
+            });
+          });
+        }
         var url = await getMediaUrl(id);
         if (url) {
           node.src = url;
@@ -484,7 +513,8 @@
             createdAt: index,
           };
         });
-        writeJSON(KEYS.list, seeded);
+        /* 默认清单只作为本机占位，静默写入：不标脏、不推送，避免新手机把云端清单覆盖回默认值 */
+        writeJSON(KEYS.list, seeded, { fromSync: true });
         return seeded;
       }
       try {

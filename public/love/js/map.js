@@ -399,6 +399,7 @@
   }
 
   function onMarkerClick(g, tier) {
+    state.lastMarkerAt = Date.now();
     if (g.items.length > 1 && tier !== 'photo' && !samePlace(g)) {
       state.map.setZoomAndCenter(
         Math.min(17, state.map.getZoom() + 3),
@@ -461,12 +462,17 @@
   async function openCard(items, index) {
     state.cardItems = items || [];
     state.cardIndex = index || 0;
+    if (el.searchList) el.searchList.hidden = true;
     el.card.hidden = false;
+    document.body.classList.add('map-card-open');
     await renderCard();
   }
 
   function closeCard() {
     el.card.hidden = true;
+    el.card.style.transform = '';
+    document.body.classList.remove('map-card-open');
+    if (el.lightbox && !el.lightbox.hidden) closeLightbox();
     state.cardItems = [];
     state.cardIndex = 0;
   }
@@ -519,6 +525,25 @@
     S.getMediaUrl(item.mediaId).then(function (url) {
       if (!url) return;
       el.lightboxImg.src = url;
+      /* 灯箱里带出这张照片的详细信息：地点、归属、时间、相恋天数、备注 */
+      if (el.lightboxPlace) el.lightboxPlace.textContent = placeText(item);
+      if (el.lightboxMeta) {
+        var day = S.parseDateStr(String(item.takenAt || '').slice(0, 10));
+        el.lightboxMeta.innerHTML =
+          '<span class="map-owner-badge map-owner-badge--' +
+          esc(item.owner || 'coloflies') +
+          '">' +
+          esc(OWNER_LABEL[item.owner] || 'Coloflies') +
+          '</span>' +
+          '<span>' +
+          esc(item.takenAt || '未记录时间') +
+          '</span>' +
+          (day ? '<span>相恋第 ' + S.dayNumber(day) + ' 天</span>' : '');
+      }
+      if (el.lightboxNote) {
+        el.lightboxNote.textContent = item.note || '';
+        el.lightboxNote.hidden = !item.note;
+      }
       el.lightbox.hidden = false;
       document.body.classList.add('m-modal-open');
     });
@@ -585,6 +610,16 @@
         );
       })
       .join('');
+    /* 搜索结果紧贴悬浮面板下方，面板高度随屏幕/字号变化也不重叠 */
+    var overlay = document.getElementById('mapOverlay');
+    if (overlay && el.searchList) {
+      var rect = overlay.getBoundingClientRect();
+      el.searchList.style.top = Math.round(rect.bottom + 6) + 'px';
+      el.searchList.style.left = Math.round(rect.left) + 'px';
+      el.searchList.style.width = Math.round(rect.width) + 'px';
+      el.searchList.style.right = 'auto';
+      el.searchList.style.maxHeight = Math.max(160, Math.min(340, window.innerHeight - rect.bottom - 24)) + 'px';
+    }
     el.searchList.hidden = false;
     el.searchList.querySelectorAll('[data-poi]').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -775,7 +810,13 @@
   }
 
   function onMapClick(e) {
-    if (!state.pickDraftKey || !e || !e.lnglat) return;
+    if (!state.pickDraftKey || !e || !e.lnglat) {
+      /* 手机端：点击地图空白处收起照片抽屉（刚点过标记的短时间内不处理） */
+      if (!state.pickDraftKey && !el.card.hidden && Date.now() - (state.lastMarkerAt || 0) > 300) {
+        closeCard();
+      }
+      return;
+    }
     var d = findDraft(state.pickDraftKey);
     if (!d) return;
     d.lat = e.lnglat.lat;
@@ -1058,6 +1099,9 @@
     el.infoSaveBtn = document.getElementById('mapInfoSaveBtn');
     el.lightbox = document.getElementById('mapLightbox');
     el.lightboxImg = document.getElementById('mapLightboxImg');
+    el.lightboxPlace = document.getElementById('mapLightboxPlace');
+    el.lightboxMeta = document.getElementById('mapLightboxMeta');
+    el.lightboxNote = document.getElementById('mapLightboxNote');
   }
 
   cacheEls();
