@@ -1,8 +1,5 @@
-/* 情侣空间 · 云端同步配置（WorkBuddy 云服务公开配置，可随源码发布） */
-window.LOVE_CLOUD_CONFIG = {
-  endpoint: 'https://coloflies-dean-43477.app.workbuddy.host',
-  oauthRelayBaseUrl: 'https://www.workbuddy.cn/v2/as/genie-baas/oauth',
-  publishableKey: 'wbpk_v1G7CwPtfkopH2D2WDiH8L_z7w42pvONgUJ1XmZeazvobEU1qeZ2B3W',
-  relayShareCode: 'DCZ57PJV6T',
-  seedAssetBase: 'https://coloflies-dean-43477.app.workbuddy.host/love/',
+/* 情侣空间 · 腾讯云 COS 自动同步配置（仅含函数地址与口令派生令牌，不含 COS 密钥） */
+window.LOVE_COS_CONFIG = {
+  signerBase: 'https://1256432742-lvhhznp6qj.ap-guangzhou.tencentscf.com',
+  authToken: '1ea3c122f8576a2a9227c580de070a59623af79b682ea2fd66b37d055e21d70b',
 };
