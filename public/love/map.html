@@ -2,20 +2,21 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>地图相册 · Coloflies &amp; Dean</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/moments.css">
-  <link rel="stylesheet" href="css/map.css">
-  <script src="cloud-config.js"></script>
-  <script src="js/store.js"></script>
-  <script src="js/seed-data.js"></script>
-  <script src="js/seed.js"></script>
-  <script src="js/cloud-sync.js"></script>
-  <script src="map-config.js"></script>
-  <script src="js/vendor/exifr.umd.js"></script>
+  <link rel="stylesheet" href="css/moments.css?v=20261224a">
+  <link rel="stylesheet" href="css/map.css?v=20261224a">
+  <link rel="stylesheet" href="css/mobile.css?v=20261224a">
+  <script src="cloud-config.js?v=20261224a"></script>
+  <script src="js/store.js?v=20261224a"></script>
+  <script src="js/seed-data.js?v=20261224a"></script>
+  <script src="js/seed.js?v=20261224a"></script>
+  <script src="js/cloud-sync.js?v=20261224a"></script>
+  <script src="map-config.js?v=20261224a"></script>
+  <script src="js/vendor/exifr.umd.js?v=20261224a"></script>
 </head>
 <body class="moment-page map-page">
 
@@ -188,10 +189,18 @@
 
 <div class="map-lightbox" id="mapLightbox" hidden>
   <div class="map-lightbox__mask" data-close-lightbox></div>
-  <img id="mapLightboxImg" alt="照片大图">
+  <div class="map-lightbox__stage">
+    <img id="mapLightboxImg" alt="照片大图">
+  </div>
+  <div class="map-lightbox__info">
+    <div class="map-lightbox__place" id="mapLightboxPlace"></div>
+    <div class="map-lightbox__meta" id="mapLightboxMeta"></div>
+    <p class="map-lightbox__note" id="mapLightboxNote" hidden></p>
+  </div>
   <button class="map-lightbox__close" type="button" data-close-lightbox aria-label="关闭">×</button>
 </div>
 
-<script src="js/map.js"></script>
+<script src="js/map.js?v=20261224a"></script>
+<script src="js/mobile.js?v=20261224a"></script>
 </body>
 </html>
